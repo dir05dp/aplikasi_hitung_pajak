@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Kalkulator PPh Pasal 21 (TER &amp; Pasal 17)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .num-input {
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    .num-input:focus {
+      outline: none;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-blue-100 selection:text-blue-900">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="calculator" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Simulasi PPh Pasal 21 (TER &amp; Pasal 17)</h1>
+          <p class="text-xs text-slate-500 truncate">PP 58 Tahun 2023 &amp; UU HPP No. 7 Tahun 2021 — Semua parameter dapat diedit</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnOpenQuickFill" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Isi Cepat</span>
+        </button>
+        <button id="btnOpenTerModal" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
+          <i data-lucide="table-2" class="w-4 h-4"></i>
+          <span>Tabel TER</span>
+        </button>
+        <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">CSV</span>
+        </button>
+        <button id="btnResetDefault" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition" title="Kembalikan ke simulasi contoh Tuan X">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Reset Contoh</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- KPI Summary Strip -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm print-card">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Bruto Setahun</span>
+          <span class="p-1.5 rounded-lg bg-blue-50 text-blue-600"><i data-lucide="wallet" class="w-4 h-4"></i></span>
+        </div>
+        <div id="kpiBrutoSetahun" class="mt-2 text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">Rp 142.311.218</div>
+        <p id="kpiAvgMonthly" class="mt-1 text-xs text-slate-500 tabular-nums">Rata-rata Rp 11.859.268 / bln</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm print-card">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">PPh 21 Jan–Nov (TER)</span>
+          <span class="p-1.5 rounded-lg bg-indigo-50 text-indigo-600"><i data-lucide="calendar-range" class="w-4 h-4"></i></span>
+        </div>
+        <div id="kpiPphJanNov" class="mt-2 text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">Rp 5.489.147</div>
+        <p id="kpiTerLabel" class="mt-1 text-xs text-slate-500">Menggunakan TER Kategori A</p>
+      </div>
+
+      <div id="kpiDesCard" class="bg-rose-50/70 rounded-2xl border-2 border-rose-300 p-4 shadow-sm print-card transition-colors">
+        <div class="flex items-center justify-between">
+          <span id="kpiDesTitle" class="text-xs font-semibold uppercase tracking-wider text-rose-700">PPh 21 Desember</span>
+          <span id="kpiDesBadge" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-rose-100 text-rose-700">Harus Dipotong</span>
+        </div>
+        <div id="kpiPphDesember" class="mt-2 text-xl sm:text-2xl font-extrabold text-rose-700 tabular-nums">Rp 857.533</div>
+        <p class="mt-1 text-xs text-rose-600/90">Selisih PPh Setahun &minus; Jan–Nov</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm print-card">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total PPh 21 Setahun</span>
+          <span class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600"><i data-lucide="receipt" class="w-4 h-4"></i></span>
+        </div>
+        <div id="kpiPphSetahun" class="mt-2 text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">Rp 6.346.680</div>
+        <p id="kpiEffectiveRate" class="mt-1 text-xs text-slate-500 tabular-nums">Tarif efektif setahun: 4,46%</p>
+      </div>
+    </section>
+
+    <!-- Editable Parameters Bar -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-card">
+      <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/60">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-blue-600"></i>
+          <h2 class="text-sm font-bold text-slate-800">Pengaturan Parameter Pajak</h2>
+          <span class="text-xs text-slate-500 hidden sm:inline">— Ubah Kategori TER, PTKP, dan Pengurang (Layer PPh 21 otomatis)</span>
+        </div>
+        <button id="btnToggleLayers" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition no-print">
+          <i data-lucide="layers" class="w-3.5 h-3.5 text-blue-600"></i>
+          <span id="toggleLayersText">Lihat PPh 21 Layer</span>
+          <i id="toggleLayersIcon" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform"></i>
+        </button>
+      </div>
+
+      <div class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <!-- Status PTKP Preset -->
+        <div>
+          <label for="selectPtkpStatus" class="block text-xs font-semibold text-slate-600 mb-1.5">Status PTKP (Preset)</label>
+          <select id="selectPtkpStatus" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
+            <option value="TK/0">TK/0 — Rp 54.000.000 (TER A)</option>
+            <option value="TK/1">TK/1 — Rp 58.500.000 (TER A)</option>
+            <option value="K/0">K/0 — Rp 58.500.000 (TER A)</option>
+            <option value="TK/2">TK/2 — Rp 63.000.000 (TER B)</option>
+            <option value="K/1">K/1 — Rp 63.000.000 (TER B)</option>
+            <option value="TK/3">TK/3 — Rp 67.500.000 (TER B)</option>
+            <option value="K/2">K/2 — Rp 67.500.000 (TER B)</option>
+            <option value="K/3">K/3 — Rp 72.000.000 (TER C)</option>
+            <option value="CUSTOM">Kustom (Edit Manual)</option>
+          </select>
+        </div>
+
+        <!-- Kategori TER (Independently Editable) -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Kategori TER (Jan–Nov)</label>
+          <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl" role="group" aria-label="Pilih Kategori TER">
+            <button type="button" data-ter-btn="A" class="ter-cat-btn py-1.5 text-xs font-bold rounded-lg transition">TER A</button>
+            <button type="button" data-ter-btn="B" class="ter-cat-btn py-1.5 text-xs font-bold rounded-lg transition">TER B</button>
+            <button type="button" data-ter-btn="C" class="ter-cat-btn py-1.5 text-xs font-bold rounded-lg transition">TER C</button>
+          </div>
+        </div>
+
+        <!-- PTKP Nominal (Editable) -->
+        <div>
+          <label for="inputPtkpAmount" class="block text-xs font-semibold text-slate-600 mb-1.5">Nominal PTKP Setahun (Rp)</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">Rp</span>
+            <input id="inputPtkpAmount" type="text" inputmode="numeric" value="54.000.000" class="num-input w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 py-2 text-sm font-semibold text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition" />
+          </div>
+        </div>
+
+        <!-- IWP / Iuran Pensiun -->
+        <div>
+          <label for="inputIwpAmount" class="block text-xs font-semibold text-slate-600 mb-1.5">IWP / Iuran Pensiun Setahun</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">Rp</span>
+            <input id="inputIwpAmount" type="text" inputmode="numeric" value="0" class="num-input w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 py-2 text-sm font-semibold text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition" />
+          </div>
+        </div>
+
+        <!-- Pembulatan PKP -->
+        <div>
+          <label for="selectPkpRounding" class="block text-xs font-semibold text-slate-600 mb-1.5">Pembulatan PKP</label>
+          <select id="selectPkpRounding" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
+            <option value="hundred">Ratusan ke bawah (Contoh Gambar)</option>
+            <option value="thousand">Ribuan ke bawah (Pasal 17 UU PPh)</option>
+            <option value="none">Tanpa Pembulatan</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Collapsible PPh 21 Layer Editor -->
+      <div id="layerEditorPanel" class="border-t border-slate-200 bg-slate-50/80 px-5 py-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-4 h-4 text-blue-600"></i>
+              Lapisan Tarif PPh 21 Otomatis (Pasal 17 UU HPP — Masa Desember)
+            </h3>
+            <p class="text-xs text-slate-500">Perhitungan lapisan tarif progresif berjalan otomatis sesuai UU HPP No. 7 Tahun 2021.</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+            <i data-lucide="lock" class="w-3 h-3"></i>
+            Otomatis &bull; UU HPP
+          </span>
+        </div>
+
+        <div class="overflow-x-auto bg-white rounded-xl border border-slate-200">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100/80 text-xs font-semibold uppercase text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="px-3 py-2.5 w-24">Layer</th>
+                <th class="px-3 py-2.5">Rentang PKP (Batas Bawah)</th>
+                <th class="px-3 py-2.5">Batas Atas PKP</th>
+                <th class="px-3 py-2.5 w-28 text-center">Tarif</th>
+                <th class="px-3 py-2.5 text-right">PKP Kena Layer</th>
+                <th class="px-3 py-2.5 text-right">PPh Layer</th>
+              </tr>
+            </thead>
+            <tbody id="layerEditorBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+
+        <!-- Biaya Jabatan inline config -->
+        <div class="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-600 bg-white border border-slate-200 rounded-xl px-4 py-2.5">
+          <label class="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+            <input id="chkBiayaJabatan" type="checkbox" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-4 h-4" />
+            <span>Hitung Biaya Jabatan</span>
+          </label>
+          <div class="flex items-center gap-1.5">
+            <span>Tarif:</span>
+            <input id="inputBiayaJabatanPct" type="number" min="0" max="100" step="0.5" value="5" class="w-16 rounded-lg border border-slate-300 px-2 py-1 text-right font-semibold text-slate-800 focus:border-blue-500 focus:outline-none" />
+            <span>%</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span>Maksimal/Tahun:</span>
+            <span class="text-slate-400">Rp</span>
+            <input id="inputBiayaJabatanMax" type="text" inputmode="numeric" value="6.000.000" class="num-input w-28 rounded-lg border border-slate-300 px-2 py-1 font-semibold text-slate-800 focus:border-blue-500 focus:outline-none" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Simulation Table (Mirrors the Uploaded Image) -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-card">
+      <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Tabel Penghitungan PPh Pasal 21 Bulanan</h2>
+          <p class="text-xs text-slate-500">Klik langsung kolom <strong>Penghasilan Bruto</strong> atau <strong>Keterangan</strong> untuk mengedit. Tarif TER otomatis mengikuti PP 58/2023.</p>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <span id="activeConfigPill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+            TER A &bull; TK/0 (PTKP 54 jt)
+          </span>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="bg-[#5b86c6] text-white text-xs sm:text-sm font-semibold">
+              <th class="px-4 py-3 text-left border-r border-blue-400/40 w-32">Bulan</th>
+              <th class="px-4 py-3 text-right border-r border-blue-400/40 w-48">Penghasilan Bruto (Rp)</th>
+              <th id="thTerColumn" class="px-4 py-3 text-center border-r border-blue-400/40 w-36">TER A (TK/0)</th>
+              <th class="px-4 py-3 text-right border-r border-blue-400/40 w-40">PPh 21 (Rp)</th>
+              <th class="px-4 py-3 text-left min-w-[240px]">Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="monthlyTableBody" class="divide-y divide-slate-200"></tbody>
+          <tfoot>
+            <tr class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300">
+              <td class="px-4 py-3 border-r border-slate-200">Jumlah</td>
+              <td id="footTotalBruto" class="px-4 py-3 text-right tabular-nums border-r border-slate-200">142.311.218</td>
+              <td class="px-4 py-3 text-center text-xs font-medium text-slate-500 border-r border-slate-200">Jan–Nov TER</td>
+              <td class="px-4 py-3 text-right tabular-nums border-r border-slate-200">
+                <div id="footTotalJanNov" title="Total PPh 21 Masa Januari s.d. November">5.489.147</div>
+                <div id="footTotalSetahunSub" class="text-[11px] font-semibold text-blue-700 mt-0.5">Setahun: 6.346.680</div>
+              </td>
+              <td class="px-4 py-3 text-xs font-normal text-slate-600">
+                Angka utama = Total dipotong s.d. Nov (seperti gambar); di bawahnya = Total Setahun (Jan–Des).
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Bottom Grid: December Breakdown (Mirrors Image Bottom) + Chart -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- December Calculation Sheet -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-card">
+        <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">PPh Pasal 21 untuk Bulan Desember</h2>
+            <p class="text-xs text-slate-500">Rekonsiliasi PPh 21 Setahun menggunakan Tarif Progresif Pasal 17</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-200/70 text-slate-700 text-xs font-semibold">Masa Pajak Terakhir</span>
+        </div>
+
+        <div class="p-5 space-y-2 text-sm tabular-nums">
+          <!-- Bruto Setahun -->
+          <div class="flex items-center justify-between py-1">
+            <span class="font-medium text-slate-800">Penghasilan Bruto Setahun</span>
+            <span id="decBrutoSetahun" class="font-bold text-slate-900">142.311.218</span>
+          </div>
+
+          <!-- Pengurang -->
+          <div class="pt-1">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Pengurang:</div>
+            <div class="pl-4 space-y-1.5">
+              <div class="grid grid-cols-12 items-center gap-2 text-slate-700">
+                <span id="decBiayaJabatanLabel" class="col-span-7 sm:col-span-6">&minus; Biaya Jabatan (5% Bruto, maks 6jt)</span>
+                <span id="decBiayaJabatan" class="col-span-5 sm:col-span-3 text-right">6.000.000</span>
+                <span class="hidden sm:block sm:col-span-3"></span>
+              </div>
+              <div class="grid grid-cols-12 items-center gap-2 text-slate-700">
+                <span class="col-span-7 sm:col-span-6">&minus; IWP / Iuran Pensiun</span>
+                <span id="decIwp" class="col-span-5 sm:col-span-3 text-right border-b border-slate-300 pb-1">-</span>
+                <span class="hidden sm:block sm:col-span-3"></span>
+              </div>
+              <div class="grid grid-cols-12 items-center gap-2 font-semibold text-slate-800">
+                <span class="col-span-7 sm:col-span-9 text-right text-xs text-slate-500">Total Pengurang</span>
+                <span id="decTotalPengurang" class="col-span-5 sm:col-span-3 text-right border-b border-slate-400 pb-1">&minus; 6.000.000</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Netto, PTKP, PKP, Pembulatan -->
+          <div class="pt-2 space-y-1.5">
+            <div class="flex items-center justify-between py-0.5">
+              <span class="font-semibold text-slate-800">Penghasilan Netto</span>
+              <span id="decNetto" class="font-bold text-slate-900">136.311.218</span>
+            </div>
+            <div class="flex items-center justify-between py-0.5 text-slate-700">
+              <span id="decPtkpLabel">PTKP (TK/0)</span>
+              <span id="decPtkp" class="border-b border-slate-400 pb-1">&minus; 54.000.000</span>
+            </div>
+            <div class="flex items-center justify-between py-0.5">
+              <span class="font-semibold text-slate-800">PKP (Penghasilan Kena Pajak)</span>
+              <span id="decPkp" class="font-bold text-slate-900">82.311.218</span>
+            </div>
+            <div class="flex items-center justify-between py-0.5 text-slate-700">
+              <span id="decRoundingLabel">Pembulatan PKP (ke bawah ratusan)</span>
+              <span id="decPkpRounded" class="font-semibold text-slate-900">82.311.200</span>
+            </div>
+          </div>
+
+          <!-- PPh 21 Layers Breakdown -->
+          <div class="pt-4 border-t border-slate-200">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Perhitungan PPh 21 per Layer:</div>
+            <div id="decLayersBreakdown" class="space-y-1.5"></div>
+            <div class="mt-2 pt-2 border-t border-slate-300 flex items-center justify-between font-bold text-slate-900">
+              <span>Total PPh 21 Terutang Setahun</span>
+              <span id="decPphSetahun">6.346.680</span>
+            </div>
+            <div class="mt-1.5 flex items-center justify-between text-slate-700">
+              <span>PPh sudah dibayar s.d. November</span>
+              <span id="decPphJanNov" class="border-b border-slate-400 pb-1">5.489.147</span>
+            </div>
+          </div>
+
+          <!-- Final PPh Desember Box -->
+          <div id="decFinalBox" class="mt-3 p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50 flex items-center justify-between gap-3">
+            <div>
+              <div id="decFinalLabel" class="font-bold text-rose-800 flex items-center gap-1.5">
+                <span>PPh Desember</span>
+                <span id="decFinalStatusTag" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-rose-200/80 text-rose-800">Harus Dipotong</span>
+              </div>
+              <p id="decFinalHint" class="text-xs text-rose-700/90 mt-0.5">Nilai ini otomatis masuk ke baris Desember pada tabel di atas.</p>
+            </div>
+            <div id="decPphDesember" class="text-lg sm:text-xl font-extrabold text-rose-700 tabular-nums shrink-0">857.533</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Analytics Card -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 print-card">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Grafik Bruto vs PPh 21 Bulanan</h3>
+              <p class="text-xs text-slate-500">Visualisasi fluktuasi potongan pajak Jan–Des</p>
+            </div>
+            <span class="p-1.5 rounded-lg bg-slate-100 text-slate-600"><i data-lucide="bar-chart-3" class="w-4 h-4"></i></span>
+          </div>
+          <div class="relative h-72">
+            <canvas id="taxChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Formula Reference Card -->
+        <div class="bg-slate-900 text-slate-100 rounded-2xl p-5 shadow-sm print-card">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2 mb-3">
+            <i data-lucide="info" class="w-4 h-4 text-blue-400"></i>
+            Ringkasan Rumus Aktif
+          </h3>
+          <ul class="space-y-2 text-xs text-slate-300 leading-relaxed">
+            <li class="flex gap-2">
+              <span class="text-blue-400 font-bold">1.</span>
+              <span><strong class="text-white">Jan–Nov:</strong> <code class="bg-slate-800 px-1.5 py-0.5 rounded text-blue-200">Bruto Bulan &times; Tarif TER</code> (sesuai Kategori TER aktif).</span>
+            </li>
+            <li class="flex gap-2">
+              <span class="text-blue-400 font-bold">2.</span>
+              <span><strong class="text-white">PKP Setahun:</strong> <code class="bg-slate-800 px-1.5 py-0.5 rounded text-blue-200">Bruto Setahun &minus; Biaya Jabatan &minus; IWP &minus; PTKP</code> lalu dibulatkan.</span>
+            </li>
+            <li class="flex gap-2">
+              <span class="text-blue-400 font-bold">3.</span>
+              <span><strong class="text-white">Desember:</strong> <code class="bg-slate-800 px-1.5 py-0.5 rounded text-rose-300">PPh Setahun (Layer) &minus; Total PPh Jan–Nov</code>. Jika negatif berarti Lebih Bayar.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Quick Fill Modal -->
+  <div id="quickFillModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Isi Cepat Penghasilan Bruto (12 Bulan)</h3>
+        <button id="btnCloseQuickFill" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="qfGajiPokok" class="block text-xs font-semibold text-slate-600 mb-1">Gaji Pokok / Bulan (Rp)</label>
+            <input id="qfGajiPokok" type="text" inputmode="numeric" value="3.816.087" class="num-input w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+          </div>
+          <div>
+            <label for="qfTukin" class="block text-xs font-semibold text-slate-600 mb-1">Tunjangan Kinerja / Tunjangan Tetap (Rp)</label>
+            <input id="qfTukin" type="text" inputmode="numeric" value="6.349.000" class="num-input w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="qfThrMonth" class="block text-xs font-semibold text-slate-600 mb-1">Bulan THR (+1x Gaji &amp; Tukin)</label>
+            <select id="qfThrMonth" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium">
+              <option value="-1">Tidak ada THR</option>
+              <option value="2" selected>Maret</option>
+              <option value="3">April</option>
+              <option value="4">Mei</option>
+              <option value="11">Desember</option>
+            </select>
+          </div>
+          <div>
+            <label for="qfGaji13Month" class="block text-xs font-semibold text-slate-600 mb-1">Bulan Gaji 13 / Bonus (+1x Gaji &amp; Tukin)</label>
+            <select id="qfGaji13Month" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium">
+              <option value="-1">Tidak ada Gaji 13</option>
+              <option value="5" selected>Juni</option>
+              <option value="6">Juli</option>
+              <option value="11">Desember</option>
+            </select>
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer pt-1">
+          <input id="qfPolaPppk" type="checkbox" class="rounded border-slate-300 text-blue-600 w-4 h-4" />
+          <span>Gunakan pola PPPK seperti gambar (Januari hanya Gaji Pokok, Desember Tukin 2x)</span>
+        </label>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button id="btnCancelQuickFill" type="button" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200/60 rounded-xl transition">Batal</button>
+        <button id="btnApplyQuickFill" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition">Terapkan ke 12 Bulan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TER Reference Modal -->
+  <div id="terRefModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Referensi Tabel TER Bulanan (PP 58 Tahun 2023)</h3>
+          <p class="text-xs text-slate-500">Tarif Efektif Rata-Rata resmi untuk pemotongan masa Januari–November</p>
+        </div>
+        <button id="btnCloseTerModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center gap-2">
+        <button type="button" data-ref-tab="A" class="ter-ref-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">TER A (TK/0, TK/1, K/0)</button>
+        <button type="button" data-ref-tab="B" class="ter-ref-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">TER B (TK/2, TK/3, K/1, K/2)</button>
+        <button type="button" data-ref-tab="C" class="ter-ref-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">TER C (K/3)</button>
+      </div>
+      <div class="overflow-y-auto p-5 flex-1">
+        <table class="w-full text-sm border-collapse">
+          <thead class="sticky top-0 bg-slate-100 text-xs font-semibold uppercase text-slate-600">
+            <tr>
+              <th class="px-3 py-2 text-center border border-slate-200 w-12">No</th>
+              <th class="px-3 py-2 text-left border border-slate-200">Lapisan Penghasilan Bruto Bulanan (Rp)</th>
+              <th class="px-3 py-2 text-right border border-slate-200 w-24">Tarif TER</th>
+            </tr>
+          </thead>
+          <tbody id="terRefTableBody" class="divide-y divide-slate-200 tabular-nums"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg no-print">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMessage">Tersimpan</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA RESMI PP 58 TAHUN 2023 (TER A, B, C) & PTKP & LAYER UU HPP
+    // =========================================================================
+    const TER_TABLES = {
+      A: [
+        [5400000, 0], [5650000, 0.25], [5950000, 0.5], [6300000, 0.75],
+        [6750000, 1], [7500000, 1.25], [8550000, 1.5], [9650000, 1.75],
+        [10050000, 2], [10350000, 2.25], [10700000, 2.5], [11050000, 3],
+        [11600000, 3.5], [12500000, 4], [13750000, 5], [15100000, 6],
+        [16950000, 7], [19750000, 8], [24150000, 9], [26450000, 10],
+        [28000000, 11], [30050000, 12], [32400000, 13], [35400000, 14],
+        [39100000, 15], [43850000, 16], [47800000, 17], [51400000, 18],
+        [56300000, 19], [62200000, 20], [68600000, 21], [77500000, 22],
+        [89000000, 23], [103000000, 24], [125000000, 25], [157000000, 26],
+        [206000000, 27], [337000000, 28], [454000000, 29], [550000000, 30],
+        [695000000, 31], [910000000, 32], [1400000000, 33], [Infinity, 34]
+      ],
+      B: [
+        [6200000, 0], [6500000, 0.25], [6850000, 0.5], [7300000, 0.75],
+        [9200000, 1], [10750000, 1.5], [11250000, 2], [11600000, 2.5],
+        [12600000, 3], [13600000, 4], [14950000, 5], [16400000, 6],
+        [18450000, 7], [21850000, 8], [26000000, 9], [27700000, 10],
+        [29350000, 11], [31450000, 12], [33950000, 13], [37100000, 14],
+        [41100000, 15], [45800000, 16], [49500000, 17], [53800000, 18],
+        [58500000, 19], [64000000, 20], [71000000, 21], [80000000, 22],
+        [93000000, 23], [109000000, 24], [129000000, 25], [163000000, 26],
+        [211000000, 27], [374000000, 28], [459000000, 29], [555000000, 30],
+        [704000000, 31], [957000000, 32], [1405000000, 33], [Infinity, 34]
+      ],
+      C: [
+        [6600000, 0], [6950000, 0.25], [7350000, 0.5], [7800000, 0.75],
+        [8850000, 1], [9800000, 1.25], [10950000, 1.5], [11200000, 1.75],
+        [12050000, 2], [12950000, 3], [14150000, 4], [15550000, 5],
+        [17050000, 6], [19500000, 7], [22700000, 8], [26600000, 9],
+        [28100000, 10], [30100000, 11], [32600000, 12], [35400000, 13],
+        [38900000, 14], [43000000, 15], [47400000, 16], [51200000, 17],
+        [55800000, 18], [60400000, 19], [66700000, 20], [74500000, 21],
+        [83200000, 22], [95600000, 23], [110000000, 24], [134000000, 25],
+        [169000000, 26], [221000000, 27], [390000000, 28], [463000000, 29],
+        [561000000, 30], [709000000, 31], [965000000, 32], [1419000000, 33],
+        [Infinity, 34]
+      ]
+    };
+
+    const PTKP_PRESETS = {
+      'TK/0': { amount: 54000000, ter: 'A' },
+      'TK/1': { amount: 58500000, ter: 'A' },
+      'K/0':  { amount: 58500000, ter: 'A' },
+      'TK/2': { amount: 63000000, ter: 'B' },
+      'K/1':  { amount: 63000000, ter: 'B' },
+      'TK/3': { amount: 67500000, ter: 'B' },
+      'K/2':  { amount: 67500000, ter: 'B' },
+      'K/3':  { amount: 72000000, ter: 'C' }
+    };
+
+    function getDefaultLayers() {
+      return [
+        { id: 1, upperLimit: 60000000, rate: 5 },
+        { id: 2, upperLimit: 250000000, rate: 15 },
+        { id: 3, upperLimit: 500000000, rate: 25 },
+        { id: 4, upperLimit: 5000000000, rate: 30 },
+        { id: 5, upperLimit: null, rate: 35 }
+      ];
+    }
+
+    function getDefaultMonths() {
+      return [
+        { name: 'Januari',   bruto: 3816087,  note: 'Hanya menerima Gaji pokok saja' },
+        { name: 'Februari',  bruto: 10165087, note: 'Gaji Pokok + Tunjangan Kinerja PPPK' },
+        { name: 'Maret',     bruto: 20330174, note: 'Gaji + Tunjangan Kinerja PPPK + Gaji (THR) + Tunjangan Kinerja PPPK (THR)' },
+        { name: 'April',     bruto: 10165087, note: 'Gaji Pokok + Tunjangan Kinerja PPPK' },
+        { name: 'Mei',       bruto: 10165087, note: 'Gaji Pokok + Tunjangan Kinerja PPPK' },
+        { name: 'Juni',      bruto: 20330174, note: 'Gaji + Tunjangan Kinerja PPPK + Gaji 13 + Tunjangan Kinerja PPPK 13' },
+        { name: 'Juli',      bruto: 10165087, note: 'Gaji Pokok + Tunjangan Kinerja PPPK' },
+        { name: 'Agustus',   bruto: 10165087, note: 'Gaji Pokok + Tunjangan Kinerja PPPK' },
+        { name: 'September', bruto: 10165087, note: 'Gaji Pokok + Tunjangan Kinerja PPPK' },
+        { name: 'Oktober',   bruto: 10165087, note: 'Gaji Pokok + Tunjangan Kinerja PPPK' },
+        { name: 'November',  bruto: 10165087, note: 'Gaji Pokok + Tunjangan Kinerja PPPK' },
+        { name: 'Desember',  bruto: 16514087, note: 'Gaji Pokok + Tunjangan Kinerja PPPK November + Tunjangan Kinerja PPPK Desember' }
+      ];
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let nextLayerId = 6;
+    let state = {
+      ptkpStatus: 'TK/0',
+      terCategory: 'A',
+      ptkpAmount: 54000000,
+      iwpAnnual: 0,
+      useBiayaJabatan: true,
+      biayaJabatanPct: 5,
+      biayaJabatanMax: 6000000,
+      pkpRounding: 'hundred',
+      months: getDefaultMonths(),
+      taxLayers: getDefaultLayers(),
+      layersExpanded: true,
+      refTerTab: 'A'
+    };
+
+    let taxChartInstance = null;
+    let toastTimer = null;
+
+    // =========================================================================
+    // 3. HELPERS & TAX CALCULATION ENGINE
+    // =========================================================================
+    function formatNum(val) {
+      if (!Number.isFinite(val)) return '0';
+      return Math.round(val).toLocaleString('id-ID');
+    }
+
+    function formatRp(val) {
+      if (!Number.isFinite(val)) return 'Rp 0';
+      const rounded = Math.round(val);
+      if (rounded < 0) return '-Rp ' + Math.abs(rounded).toLocaleString('id-ID');
+      return 'Rp ' + rounded.toLocaleString('id-ID');
+    }
+
+    function formatPct(val) {
+      if (!Number.isFinite(val)) return '0%';
+      return Number(val.toFixed(2)).toLocaleString('id-ID') + '%';
+    }
+
+    function parseNum(str) {
+      if (typeof str === 'number') return Number.isFinite(str) ? Math.max(0, Math.round(str)) : 0;
+      const cleaned = String(str || '').replace(/[^\d]/g, '');
+      const num = parseInt(cleaned, 10);
+      return Number.isFinite(num) ? Math.max(0, num) : 0;
+    }
+
+    function lookupTerRate(category, bruto) {
+      if (!bruto || bruto <= 0) return 0;
+      const brackets = TER_TABLES[category] || TER_TABLES.A;
+      for (let i = 0; i < brackets.length; i++) {
+        if (bruto <= brackets[i][0]) {
+          return brackets[i][1];
+        }
+      }
+      return brackets[brackets.length - 1][1];
+    }
+
+    function calculateTax() {
+      let totalBruto = 0;
+      let totalPphJanNovExact = 0;
+      const monthlyResults = [];
+
+      for (let i = 0; i < 12; i++) {
+        const m = state.months[i];
+        const bruto = Math.max(0, Number(m.bruto) || 0);
+        totalBruto += bruto;
+        if (i < 11) {
+          const terRate = lookupTerRate(state.terCategory, bruto);
+          const pphExact = bruto * (terRate / 100);
+          totalPphJanNovExact += pphExact;
+          monthlyResults.push({
+            index: i,
+            name: m.name,
+            bruto,
+            terRate,
+            pphExact,
+            pphDisplay: Math.round(pphExact),
+            note: m.note
+          });
+        } else {
+          monthlyResults.push({
+            index: i,
+            name: m.name,
+            bruto,
+            terRate: null,
+            pphExact: 0,
+            pphDisplay: 0,
+            note: m.note
+          });
+        }
+      }
+
+      const totalPphJanNov = Math.round(totalPphJanNovExact);
+      const biayaJabatan = state.useBiayaJabatan
+        ? Math.min(Math.round(totalBruto * (state.biayaJabatanPct / 100)), state.biayaJabatanMax)
+        : 0;
+      const iwp = Math.max(0, Number(state.iwpAnnual) || 0);
+      const totalPengurang = biayaJabatan + iwp;
+      const netto = Math.max(0, totalBruto - totalPengurang);
+      const ptkp = Math.max(0, Number(state.ptkpAmount) || 0);
+      const pkpRaw = Math.max(0, netto - ptkp);
+
+      let pkpRounded = pkpRaw;
+      if (state.pkpRounding === 'hundred') {
+        pkpRounded = Math.floor(pkpRaw / 100) * 100;
+      } else if (state.pkpRounding === 'thousand') {
+        pkpRounded = Math.floor(pkpRaw / 1000) * 1000;
+      }
+
+      // Compute Progressive Layers
+      let remainingPkp = pkpRounded;
+      let prevUpper = 0;
+      let totalPphSetahun = 0;
+      const layerResults = [];
+
+      for (let i = 0; i < state.taxLayers.length; i++) {
+        const layer = state.taxLayers[i];
+        const isLast = i === state.taxLayers.length - 1;
+        const rate = Math.max(0, Number(layer.rate) || 0);
+        let upper = isLast ? Infinity : Math.max(prevUpper, Number(layer.upperLimit) || prevUpper);
+        const bandWidth = upper === Infinity ? Infinity : Math.max(0, upper - prevUpper);
+        const taxableInLayer = remainingPkp > 0 ? Math.min(remainingPkp, bandWidth) : 0;
+        const taxInLayer = Math.round(taxableInLayer * (rate / 100));
+
+        layerResults.push({
+          id: layer.id,
+          layerNo: i + 1,
+          lowerBound: prevUpper,
+          upperBound: upper,
+          rate,
+          taxableAmount: taxableInLayer,
+          taxAmount: taxInLayer
+        });
+
+        totalPphSetahun += taxInLayer;
+        remainingPkp = Math.max(0, remainingPkp - taxableInLayer);
+        if (!isLast) prevUpper = upper;
+      }
+
+      const pphDesember = totalPphSetahun - totalPphJanNov;
+      monthlyResults[11].pphExact = pphDesember;
+      monthlyResults[11].pphDisplay = pphDesember;
+
+      const effectiveAnnualRate = totalBruto > 0 ? (totalPphSetahun / totalBruto) * 100 : 0;
+
+      return {
+        monthlyResults,
+        totalBruto,
+        totalPphJanNov,
+        biayaJabatan,
+        iwp,
+        totalPengurang,
+        netto,
+        ptkp,
+        pkpRaw,
+        pkpRounded,
+        layerResults,
+        totalPphSetahun,
+        pphDesember,
+        effectiveAnnualRate
+      };
+    }
+
+    // =========================================================================
+    // 4. DOM RENDERING
+    // =========================================================================
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      const txt = document.getElementById('toastMessage');
+      if (!el || !txt) return;
+      txt.textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2400);
+    }
+
+    function buildMonthlyTableRows() {
+      const tbody = document.getElementById('monthlyTableBody');
+      tbody.innerHTML = '';
+
+      state.months.forEach((m, idx) => {
+        const isDec = idx === 11;
+        const tr = document.createElement('tr');
+        tr.className = isDec
+          ? 'bg-rose-50/40 hover:bg-rose-50/70 transition-colors'
+          : 'bg-white hover:bg-slate-50/90 transition-colors';
+
+        tr.innerHTML = `
+          <td class="px-4 py-2.5 font-semibold text-slate-800 border-r border-slate-200 whitespace-nowrap">
+            <div class="flex items-center gap-2">
+              <span>${m.name}</span>
+              ${isDec ? '<span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-rose-100 text-rose-700">Pasal 17</span>' : ''}
+            </div>
+          </td>
+          <td class="px-2.5 py-1.5 border-r border-slate-200">
+            <input
+              type="text"
+              inputmode="numeric"
+              data-month-bruto="${idx}"
+              value="${formatNum(m.bruto)}"
+              aria-label="Penghasilan Bruto ${m.name}"
+              class="num-input w-full rounded-lg border border-transparent hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100 bg-slate-50/60 px-2.5 py-1.5 text-sm font-semibold text-slate-900 transition"
+            />
+          </td>
+          <td data-month-ter="${idx}" class="px-4 py-2.5 text-center tabular-nums font-medium text-slate-700 border-r border-slate-200">
+            ${isDec ? '<span class="text-xs text-slate-400 italic">Tarif Pasal 17</span>' : '0%'}
+          </td>
+          <td class="px-3 py-2 text-right tabular-nums border-r border-slate-200">
+            ${isDec
+              ? `<div data-month-pph="${idx}" class="inline-block px-2.5 py-1 rounded-lg border-2 border-rose-500 bg-rose-50 text-rose-700 font-extrabold">0</div>`
+              : `<span data-month-pph="${idx}" class="font-semibold text-slate-800">-</span>`
+            }
+          </td>
+          <td class="px-2.5 py-1.5">
+            <input
+              type="text"
+              data-month-note="${idx}"
+              value="${m.note.replace(/"/g, '&quot;')}"
+              aria-label="Keterangan ${m.name}"
+              class="w-full rounded-lg border border-transparent hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100 bg-transparent px-2.5 py-1.5 text-xs sm:text-sm text-slate-700 transition"
+            />
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Attach listeners for month inputs
+      tbody.querySelectorAll('[data-month-bruto]').forEach((input) => {
+        input.addEventListener('focus', (e) => {
+          const idx = Number(e.target.dataset.monthBruto);
+          e.target.value = state.months[idx].bruto > 0 ? String(state.months[idx].bruto) : '';
+          e.target.select();
+        });
+        input.addEventListener('input', (e) => {
+          const idx = Number(e.target.dataset.monthBruto);
+          state.months[idx].bruto = parseNum(e.target.value);
+          updateCalculatedOutputs();
+        });
+        input.addEventListener('blur', (e) => {
+          const idx = Number(e.target.dataset.monthBruto);
+          e.target.value = formatNum(state.months[idx].bruto);
+        });
+      });
+
+      tbody.querySelectorAll('[data-month-note]').forEach((input) => {
+        input.addEventListener('input', (e) => {
+          const idx = Number(e.target.dataset.monthNote);
+          state.months[idx].note = e.target.value;
+        });
+      });
+    }
+
+    function buildLayerEditorRows() {
+      const tbody = document.getElementById('layerEditorBody');
+      tbody.innerHTML = '';
+
+      let prevUpper = 0;
+      state.taxLayers.forEach((layer, idx) => {
+        const isLast = idx === state.taxLayers.length - 1;
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/80 transition-colors';
+
+        const lowerText = idx === 0
+          ? 'Rp 0'
+          : '> Rp ' + formatNum(prevUpper);
+
+        const upperText = isLast
+          ? '<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-semibold text-slate-500">Tak Terhingga (&infin;)</span>'
+          : `<span class="font-semibold text-slate-800 tabular-nums">s.d. Rp ${formatNum(layer.upperLimit)}</span>`;
+
+        tr.innerHTML = `
+          <td class="px-3 py-2.5 font-bold text-slate-700 whitespace-nowrap">Layer ${idx + 1}</td>
+          <td data-layer-lower="${layer.id}" class="px-3 py-2.5 text-xs text-slate-600 tabular-nums whitespace-nowrap">${lowerText}</td>
+          <td class="px-3 py-2.5 whitespace-nowrap">${upperText}</td>
+          <td class="px-3 py-2.5 text-center">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 tabular-nums">${formatPct(layer.rate)}</span>
+          </td>
+          <td data-layer-taxable="${layer.id}" class="px-3 py-2.5 text-right tabular-nums text-slate-700">0</td>
+          <td data-layer-tax="${layer.id}" class="px-3 py-2.5 text-right tabular-nums font-bold text-slate-900">0</td>
+        `;
+        tbody.appendChild(tr);
+
+        if (!isLast) {
+          prevUpper = Math.max(prevUpper, Number(layer.upperLimit) || prevUpper);
+        }
+      });
+
+      lucide.createIcons();
+    }
+
+    function updateTerCategoryButtons() {
+      document.querySelectorAll('.ter-cat-btn').forEach((btn) => {
+        const cat = btn.dataset.terBtn;
+        if (cat === state.terCategory) {
+          btn.className = 'ter-cat-btn py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white shadow-xs transition';
+        } else {
+          btn.className = 'ter-cat-btn py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:bg-white/70 transition';
+        }
+      });
+    }
+
+    function updateCalculatedOutputs() {
+      const calc = calculateTax();
+
+      // Header labels
+      const statusText = state.ptkpStatus === 'CUSTOM' ? 'Kustom' : state.ptkpStatus;
+      document.getElementById('thTerColumn').textContent = `TER ${state.terCategory} (${statusText})`;
+      document.getElementById('activeConfigPill').textContent = `TER ${state.terCategory} • ${statusText} (PTKP ${formatRp(calc.ptkp)})`;
+
+      // Update KPI cards
+      document.getElementById('kpiBrutoSetahun').textContent = formatRp(calc.totalBruto);
+      document.getElementById('kpiAvgMonthly').textContent = `Rata-rata ${formatRp(calc.totalBruto / 12)} / bln`;
+      document.getElementById('kpiPphJanNov').textContent = formatRp(calc.totalPphJanNov);
+      document.getElementById('kpiTerLabel').textContent = `Menggunakan TER Kategori ${state.terCategory}`;
+      document.getElementById('kpiPphSetahun').textContent = formatRp(calc.totalPphSetahun);
+      document.getElementById('kpiEffectiveRate').textContent = `Tarif efektif setahun: ${formatPct(calc.effectiveAnnualRate)}`;
+
+      const isOverpaid = calc.pphDesember < 0;
+      const kpiDesCard = document.getElementById('kpiDesCard');
+      const kpiDesTitle = document.getElementById('kpiDesTitle');
+      const kpiDesBadge = document.getElementById('kpiDesBadge');
+      const kpiPphDesember = document.getElementById('kpiPphDesember');
+
+      kpiPphDesember.textContent = formatRp(calc.pphDesember);
+      if (isOverpaid) {
+        kpiDesCard.className = 'bg-emerald-50/70 rounded-2xl border-2 border-emerald-400 p-4 shadow-sm print-card transition-colors';
+        kpiDesTitle.className = 'text-xs font-semibold uppercase tracking-wider text-emerald-800';
+        kpiDesBadge.className = 'px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-100 text-emerald-800';
+        kpiDesBadge.textContent = 'Lebih Bayar';
+        kpiPphDesember.className = 'mt-2 text-xl sm:text-2xl font-extrabold text-emerald-700 tabular-nums';
+      } else {
+        kpiDesCard.className = 'bg-rose-50/70 rounded-2xl border-2 border-rose-300 p-4 shadow-sm print-card transition-colors';
+        kpiDesTitle.className = 'text-xs font-semibold uppercase tracking-wider text-rose-700';
+        kpiDesBadge.className = 'px-2 py-0.5 text-[11px] font-semibold rounded-full bg-rose-100 text-rose-700';
+        kpiDesBadge.textContent = calc.pphDesember === 0 ? 'Nihil' : 'Harus Dipotong';
+        kpiPphDesember.className = 'mt-2 text-xl sm:text-2xl font-extrabold text-rose-700 tabular-nums';
+      }
+
+      // Update monthly table computed cells without touching focused inputs
+      calc.monthlyResults.forEach((mr) => {
+        const terCell = document.querySelector(`[data-month-ter="${mr.index}"]`);
+        const pphCell = document.querySelector(`[data-month-pph="${mr.index}"]`);
+        if (mr.index < 11) {
+          if (terCell) terCell.textContent = formatPct(mr.terRate);
+          if (pphCell) pphCell.textContent = mr.pphDisplay > 0 ? formatNum(mr.pphDisplay) : '-';
+        } else {
+          if (pphCell) {
+            pphCell.textContent = mr.pphDisplay < 0 ? `(${formatNum(Math.abs(mr.pphDisplay))})` : formatNum(mr.pphDisplay);
+            pphCell.className = isOverpaid
+              ? 'inline-block px-2.5 py-1 rounded-lg border-2 border-emerald-500 bg-emerald-50 text-emerald-700 font-extrabold'
+              : 'inline-block px-2.5 py-1 rounded-lg border-2 border-rose-500 bg-rose-50 text-rose-700 font-extrabold';
+          }
+        }
+      });
+
+      // Table footer
+      document.getElementById('footTotalBruto').textContent = formatNum(calc.totalBruto);
+      document.getElementById('footTotalJanNov').textContent = formatNum(calc.totalPphJanNov);
+      document.getElementById('footTotalSetahunSub').textContent = `Setahun: ${formatNum(calc.totalPphSetahun)}`;
+
+      // Update Layer Editor live columns
+      calc.layerResults.forEach((lr) => {
+        const lowerCell = document.querySelector(`[data-layer-lower="${lr.id}"]`);
+        const taxableCell = document.querySelector(`[data-layer-taxable="${lr.id}"]`);
+        const taxCell = document.querySelector(`[data-layer-tax="${lr.id}"]`);
+        if (lowerCell) {
+          lowerCell.textContent = lr.layerNo === 1 ? 'Rp 0' : `> Rp ${formatNum(lr.lowerBound)}`;
+        }
+        if (taxableCell) taxableCell.textContent = formatNum(lr.taxableAmount);
+        if (taxCell) taxCell.textContent = formatNum(lr.taxAmount);
+      });
+
+      // Update December Breakdown Card
+      document.getElementById('decBrutoSetahun').textContent = formatNum(calc.totalBruto);
+      const bjLabel = state.useBiayaJabatan
+        ? `− Biaya Jabatan (${state.biayaJabatanPct}% Bruto, maks ${formatNum(state.biayaJabatanMax)})`
+        : '− Biaya Jabatan (Nonaktif)';
+      document.getElementById('decBiayaJabatanLabel').textContent = bjLabel;
+      document.getElementById('decBiayaJabatan').textContent = calc.biayaJabatan > 0 ? formatNum(calc.biayaJabatan) : '-';
+      document.getElementById('decIwp').textContent = calc.iwp > 0 ? formatNum(calc.iwp) : '-';
+      document.getElementById('decTotalPengurang').textContent = calc.totalPengurang > 0 ? `− ${formatNum(calc.totalPengurang)}` : '-';
+      document.getElementById('decNetto').textContent = formatNum(calc.netto);
+      document.getElementById('decPtkpLabel').textContent = `PTKP (${statusText})`;
+      document.getElementById('decPtkp').textContent = `− ${formatNum(calc.ptkp)}`;
+      document.getElementById('decPkp').textContent = formatNum(calc.pkpRaw);
+
+      const roundingLabels = {
+        hundred: 'Pembulatan PKP (ke bawah ratusan)',
+        thousand: 'Pembulatan PKP (ke bawah ribuan)',
+        none: 'Pembulatan PKP (tanpa pembulatan)'
+      };
+      document.getElementById('decRoundingLabel').textContent = roundingLabels[state.pkpRounding] || 'Pembulatan PKP';
+      document.getElementById('decPkpRounded').textContent = formatNum(calc.pkpRounded);
+
+      // Render active layers in December Breakdown
+      const layersWrap = document.getElementById('decLayersBreakdown');
+      const activeLayers = calc.layerResults.filter((lr) => lr.taxableAmount > 0);
+      if (activeLayers.length === 0) {
+        layersWrap.innerHTML = '<div class="text-xs text-slate-500 italic py-1">PKP Rp 0 — Tidak ada lapisan pajak yang dikenakan.</div>';
+      } else {
+        layersWrap.innerHTML = activeLayers.map((lr) => `
+          <div class="grid grid-cols-12 items-center gap-2 text-slate-700 py-0.5">
+            <span class="col-span-3 font-medium text-slate-800">Layer ${lr.layerNo}</span>
+            <span class="col-span-4 text-right">${formatNum(lr.taxableAmount)} &times;</span>
+            <span class="col-span-2 text-right font-semibold text-blue-700">${formatPct(lr.rate)} =</span>
+            <span class="col-span-3 text-right font-semibold text-slate-900">${formatNum(lr.taxAmount)}</span>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('decPphSetahun').textContent = formatNum(calc.totalPphSetahun);
+      document.getElementById('decPphJanNov').textContent = formatNum(calc.totalPphJanNov);
+
+      const decFinalBox = document.getElementById('decFinalBox');
+      const decFinalLabel = document.getElementById('decFinalLabel');
+      const decFinalStatusTag = document.getElementById('decFinalStatusTag');
+      const decFinalHint = document.getElementById('decFinalHint');
+      const decPphDesember = document.getElementById('decPphDesember');
+
+      decPphDesember.textContent = isOverpaid
+        ? `(${formatNum(Math.abs(calc.pphDesember))})`
+        : formatNum(calc.pphDesember);
+
+      if (isOverpaid) {
+        decFinalBox.className = 'mt-3 p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 flex items-center justify-between gap-3';
+        decFinalLabel.className = 'font-bold text-emerald-800 flex items-center gap-1.5';
+        decFinalStatusTag.className = 'px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-200/80 text-emerald-900';
+        decFinalStatusTag.textContent = 'Lebih Bayar';
+        decFinalHint.className = 'text-xs text-emerald-700 mt-0.5';
+        decFinalHint.textContent = 'PPh dipotong Jan–Nov melebihi PPh setahun; selisih dikembalikan kepada pegawai.';
+        decPphDesember.className = 'text-lg sm:text-xl font-extrabold text-emerald-700 tabular-nums shrink-0';
+      } else {
+        decFinalBox.className = 'mt-3 p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50 flex items-center justify-between gap-3';
+        decFinalLabel.className = 'font-bold text-rose-800 flex items-center gap-1.5';
+        decFinalStatusTag.className = 'px-2 py-0.5 text-[11px] font-semibold rounded-full bg-rose-200/80 text-rose-800';
+        decFinalStatusTag.textContent = calc.pphDesember === 0 ? 'Nihil' : 'Harus Dipotong';
+        decFinalHint.className = 'text-xs text-rose-700/90 mt-0.5';
+        decFinalHint.textContent = 'Nilai ini otomatis masuk ke baris Desember pada tabel di atas.';
+        decPphDesember.className = 'text-lg sm:text-xl font-extrabold text-rose-700 tabular-nums shrink-0';
+      }
+
+      updateChart(calc);
+    }
+
+    function updateChart(calc) {
+      const ctx = document.getElementById('taxChart');
+      if (!ctx || typeof Chart === 'undefined') return;
+
+      const labels = calc.monthlyResults.map((m) => m.name.slice(0, 3));
+      const brutoData = calc.monthlyResults.map((m) => Math.round(m.bruto / 1000000 * 100) / 100);
+      const pphData = calc.monthlyResults.map((m) => Math.round(m.pphDisplay / 1000000 * 1000) / 1000);
+      const pphColors = calc.monthlyResults.map((m, idx) =>
+        idx === 11
+          ? (m.pphDisplay < 0 ? 'rgba(16, 185, 129, 0.9)' : 'rgba(225, 29, 72, 0.9)')
+          : 'rgba(37, 99, 235, 0.85)'
+      );
+
+      if (taxChartInstance) {
+        taxChartInstance.data.labels = labels;
+        taxChartInstance.data.datasets[0].data = brutoData;
+        taxChartInstance.data.datasets[1].data = pphData;
+        taxChartInstance.data.datasets[1].backgroundColor = pphColors;
+        taxChartInstance.update('none');
+        return;
+      }
+
+      taxChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Bruto (Juta Rp)',
+              data: brutoData,
+              backgroundColor: 'rgba(148, 163, 184, 0.35)',
+              borderColor: 'rgba(100, 116, 139, 0.6)',
+              borderWidth: 1,
+              borderRadius: 6,
+              yAxisID: 'y'
+            },
+            {
+              label: 'PPh 21 (Juta Rp)',
+              data: pphData,
+              backgroundColor: pphColors,
+              borderRadius: 6,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { boxWidth: 12, font: { family: 'Inter', size: 11 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => {
+                  const idx = context.dataIndex;
+                  const mr = calculateTax().monthlyResults[idx];
+                  if (context.datasetIndex === 0) {
+                    return `Bruto: ${formatRp(mr.bruto)}`;
+                  }
+                  return `PPh 21: ${formatRp(mr.pphDisplay)}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: 'Inter', size: 11 } }
+            },
+            y: {
+              position: 'left',
+              title: { display: true, text: 'Bruto (Jt)', font: { size: 10 } },
+              ticks: { font: { size: 10 } },
+              grid: { color: '#f1f5f9' }
+            },
+            y1: {
+              position: 'right',
+              title: { display: true, text: 'PPh 21 (Jt)', font: { size: 10 } },
+              ticks: { font: { size: 10 } },
+              grid: { drawOnChartArea: false }
+            }
+          }
+        }
+      });
+    }
+
+    function renderTerRefTable(category) {
+      state.refTerTab = category;
+      document.querySelectorAll('.ter-ref-tab').forEach((btn) => {
+        if (btn.dataset.refTab === category) {
+          btn.className = 'ter-ref-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition';
+        } else {
+          btn.className = 'ter-ref-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition';
+        }
+      });
+
+      const tbody = document.getElementById('terRefTableBody');
+      const brackets = TER_TABLES[category] || TER_TABLES.A;
+      let prev = 0;
+      tbody.innerHTML = brackets.map(([upper, rate], idx) => {
+        let rangeText = '';
+        if (idx === 0) {
+          rangeText = `Sampai dengan Rp ${formatNum(upper)}`;
+        } else if (upper === Infinity) {
+          rangeText = `Di atas Rp ${formatNum(prev)}`;
+        } else {
+          rangeText = `Rp ${formatNum(prev + 1)} s.d. Rp ${formatNum(upper)}`;
+        }
+        prev = upper;
+        return `
+          <tr class="hover:bg-blue-50/40">
+            <td class="px-3 py-1.5 text-center text-slate-500 border border-slate-200">${idx + 1}</td>
+            <td class="px-3 py-1.5 text-slate-800 border border-slate-200">${rangeText}</td>
+            <td class="px-3 py-1.5 text-right font-semibold text-blue-700 border border-slate-200">${formatPct(rate)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. EVENT BINDINGS
+    // =========================================================================
+    function bindControls() {
+      // Status PTKP preset dropdown
+      const selectPtkp = document.getElementById('selectPtkpStatus');
+      selectPtkp.addEventListener('change', (e) => {
+        const val = e.target.value;
+        state.ptkpStatus = val;
+        if (PTKP_PRESETS[val]) {
+          state.ptkpAmount = PTKP_PRESETS[val].amount;
+          state.terCategory = PTKP_PRESETS[val].ter;
+          document.getElementById('inputPtkpAmount').value = formatNum(state.ptkpAmount);
+          updateTerCategoryButtons();
+        }
+        updateCalculatedOutputs();
+      });
+
+      // TER Category direct buttons
+      document.querySelectorAll('.ter-cat-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          state.terCategory = e.currentTarget.dataset.terBtn;
+          updateTerCategoryButtons();
+          updateCalculatedOutputs();
+          showToast(`Kategori diubah ke TER ${state.terCategory}`);
+        });
+      });
+
+      // PTKP nominal direct edit
+      const inputPtkp = document.getElementById('inputPtkpAmount');
+      inputPtkp.addEventListener('focus', (e) => {
+        e.target.value = String(state.ptkpAmount);
+        e.target.select();
+      });
+      inputPtkp.addEventListener('input', (e) => {
+        state.ptkpAmount = parseNum(e.target.value);
+        // Check if matches any preset
+        const matched = Object.entries(PTKP_PRESETS).find(([k, v]) => v.amount === state.ptkpAmount && v.ter === state.terCategory);
+        state.ptkpStatus = matched ? matched[0] : 'CUSTOM';
+        selectPtkp.value = state.ptkpStatus;
+        updateCalculatedOutputs();
+      });
+      inputPtkp.addEventListener('blur', (e) => {
+        e.target.value = formatNum(state.ptkpAmount);
+      });
+
+      // IWP annual input
+      const inputIwp = document.getElementById('inputIwpAmount');
+      inputIwp.addEventListener('focus', (e) => {
+        e.target.value = state.iwpAnnual > 0 ? String(state.iwpAnnual) : '';
+        e.target.select();
+      });
+      inputIwp.addEventListener('input', (e) => {
+        state.iwpAnnual = parseNum(e.target.value);
+        updateCalculatedOutputs();
+      });
+      inputIwp.addEventListener('blur', (e) => {
+        e.target.value = formatNum(state.iwpAnnual);
+      });
+
+      // PKP Rounding selector
+      document.getElementById('selectPkpRounding').addEventListener('change', (e) => {
+        state.pkpRounding = e.target.value;
+        updateCalculatedOutputs();
+      });
+
+      // Biaya Jabatan controls
+      document.getElementById('chkBiayaJabatan').addEventListener('change', (e) => {
+        state.useBiayaJabatan = e.target.checked;
+        updateCalculatedOutputs();
+      });
+      document.getElementById('inputBiayaJabatanPct').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        state.biayaJabatanPct = Number.isFinite(val) ? Math.max(0, Math.min(100, val)) : 0;
+        updateCalculatedOutputs();
+      });
+      const inputBjMax = document.getElementById('inputBiayaJabatanMax');
+      inputBjMax.addEventListener('focus', (e) => {
+        e.target.value = String(state.biayaJabatanMax);
+        e.target.select();
+      });
+      inputBjMax.addEventListener('input', (e) => {
+        state.biayaJabatanMax = parseNum(e.target.value);
+        updateCalculatedOutputs();
+      });
+      inputBjMax.addEventListener('blur', (e) => {
+        e.target.value = formatNum(state.biayaJabatanMax);
+      });
+
+      // Toggle Layer Editor panel
+      document.getElementById('btnToggleLayers').addEventListener('click', () => {
+        state.layersExpanded = !state.layersExpanded;
+        const panel = document.getElementById('layerEditorPanel');
+        const icon = document.getElementById('toggleLayersIcon');
+        const text = document.getElementById('toggleLayersText');
+        if (state.layersExpanded) {
+          panel.classList.remove('hidden');
+          icon.classList.remove('rotate-180');
+          text.textContent = 'Sembunyikan Layer';
+        } else {
+          panel.classList.add('hidden');
+          icon.classList.add('rotate-180');
+          text.textContent = 'Lihat PPh 21 Layer';
+        }
+      });
+
+      // Reset All to Image Example
+      document.getElementById('btnResetDefault').addEventListener('click', () => {
+        state.ptkpStatus = 'TK/0';
+        state.terCategory = 'A';
+        state.ptkpAmount = 54000000;
+        state.iwpAnnual = 0;
+        state.useBiayaJabatan = true;
+        state.biayaJabatanPct = 5;
+        state.biayaJabatanMax = 6000000;
+        state.pkpRounding = 'hundred';
+        state.months = getDefaultMonths();
+        state.taxLayers = getDefaultLayers();
+        nextLayerId = 6;
+
+        document.getElementById('selectPtkpStatus').value = 'TK/0';
+        document.getElementById('inputPtkpAmount').value = formatNum(state.ptkpAmount);
+        document.getElementById('inputIwpAmount').value = '0';
+        document.getElementById('selectPkpRounding').value = 'hundred';
+        document.getElementById('chkBiayaJabatan').checked = true;
+        document.getElementById('inputBiayaJabatanPct').value = '5';
+        document.getElementById('inputBiayaJabatanMax').value = formatNum(state.biayaJabatanMax);
+
+        updateTerCategoryButtons();
+        buildMonthlyTableRows();
+        buildLayerEditorRows();
+        updateCalculatedOutputs();
+        showToast('Simulasi dikembalikan ke contoh Tuan X');
+      });
+
+      // Export CSV
+      document.getElementById('btnExportCsv').addEventListener('click', () => {
+        const calc = calculateTax();
+        const rows = [
+          ['Bulan', 'Penghasilan Bruto', `TER ${state.terCategory}`, 'PPh 21', 'Keterangan']
+        ];
+        calc.monthlyResults.forEach((mr) => {
+          rows.push([
+            mr.name,
+            mr.bruto,
+            mr.index < 11 ? `${mr.terRate}%` : 'Pasal 17',
+            mr.pphDisplay,
+            `"${(mr.note || '').replace(/"/g, '""')}"`
+          ]);
+        });
+        rows.push([]);
+        rows.push(['Ringkasan PPh 21 Desember', 'Nilai']);
+        rows.push(['Penghasilan Bruto Setahun', calc.totalBruto]);
+        rows.push(['Biaya Jabatan', calc.biayaJabatan]);
+        rows.push(['IWP', calc.iwp]);
+        rows.push(['Penghasilan Netto', calc.netto]);
+        rows.push(['PTKP', calc.ptkp]);
+        rows.push(['PKP', calc.pkpRaw]);
+        rows.push(['Pembulatan PKP', calc.pkpRounded]);
+        calc.layerResults.filter((l) => l.taxableAmount > 0).forEach((l) => {
+          rows.push([`Layer ${l.layerNo} (${l.rate}%)`, l.taxAmount]);
+        });
+        rows.push(['Total PPh 21 Setahun', calc.totalPphSetahun]);
+        rows.push(['PPh sudah dibayar sd November', calc.totalPphJanNov]);
+        rows.push(['PPh Desember', calc.pphDesember]);
+
+        const csvContent = rows.map((r) => r.join(',')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `simulasi_pph21_TER_${state.terCategory}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('File CSV berhasil diunduh');
+      });
+
+      // Quick Fill Modal
+      const qfModal = document.getElementById('quickFillModal');
+      const openQf = () => { qfModal.classList.remove('hidden'); qfModal.classList.add('flex'); };
+      const closeQf = () => { qfModal.classList.add('hidden'); qfModal.classList.remove('flex'); };
+
+      document.getElementById('btnOpenQuickFill').addEventListener('click', openQf);
+      document.getElementById('btnCloseQuickFill').addEventListener('click', closeQf);
+      document.getElementById('btnCancelQuickFill').addEventListener('click', closeQf);
+      qfModal.addEventListener('click', (e) => { if (e.target === qfModal) closeQf(); });
+
+      ['qfGajiPokok', 'qfTukin'].forEach((id) => {
+        const inp = document.getElementById(id);
+        inp.addEventListener('focus', (e) => { e.target.value = String(parseNum(e.target.value)); e.target.select(); });
+        inp.addEventListener('blur', (e) => { e.target.value = formatNum(parseNum(e.target.value)); });
+      });
+
+      document.getElementById('btnApplyQuickFill').addEventListener('click', () => {
+        const gaji = parseNum(document.getElementById('qfGajiPokok').value);
+        const tukin = parseNum(document.getElementById('qfTukin').value);
+        const thrMonth = parseInt(document.getElementById('qfThrMonth').value, 10);
+        const gaji13Month = parseInt(document.getElementById('qfGaji13Month').value, 10);
+        const polaPppk = document.getElementById('qfPolaPppk').checked;
+
+        for (let i = 0; i < 12; i++) {
+          let bruto = gaji + tukin;
+          const parts = ['Gaji Pokok'];
+          if (tukin > 0) parts.push('Tunjangan Kinerja');
+
+          if (polaPppk && i === 0) {
+            bruto = gaji;
+            state.months[i].bruto = bruto;
+            state.months[i].note = 'Hanya menerima Gaji pokok saja';
+            continue;
+          }
+          if (polaPppk && i === 11) {
+            bruto = gaji + tukin * 2;
+            state.months[i].bruto = bruto;
+            state.months[i].note = 'Gaji Pokok + Tunjangan Kinerja November + Tunjangan Kinerja Desember';
+            continue;
+          }
+
+          if (i === thrMonth) {
+            bruto += gaji + tukin;
+            parts.push('THR');
+          }
+          if (i === gaji13Month) {
+            bruto += gaji + tukin;
+            parts.push('Gaji 13');
+          }
+
+          state.months[i].bruto = bruto;
+          state.months[i].note = parts.join(' + ');
+        }
+
+        buildMonthlyTableRows();
+        updateCalculatedOutputs();
+        closeQf();
+        showToast('Penghasilan bruto 12 bulan diperbarui');
+      });
+
+      // TER Reference Modal
+      const terModal = document.getElementById('terRefModal');
+      const openTer = () => {
+        renderTerRefTable(state.terCategory);
+        terModal.classList.remove('hidden');
+        terModal.classList.add('flex');
+      };
+      const closeTer = () => {
+        terModal.classList.add('hidden');
+        terModal.classList.remove('flex');
+      };
+
+      document.getElementById('btnOpenTerModal').addEventListener('click', openTer);
+      document.getElementById('btnCloseTerModal').addEventListener('click', closeTer);
+      terModal.addEventListener('click', (e) => { if (e.target === terModal) closeTer(); });
+
+      document.querySelectorAll('.ter-ref-tab').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          renderTerRefTable(e.currentTarget.dataset.refTab);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 6. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateTerCategoryButtons();
+      buildMonthlyTableRows();
+      buildLayerEditorRows();
+      bindControls();
+      document.getElementById('toggleLayersText').textContent = 'Sembunyikan Layer';
+      updateCalculatedOutputs();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
